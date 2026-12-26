@@ -235,8 +235,6 @@ with st.sidebar:
         st.button(name, icon=icon, key=f"nav_{name}", on_click=go_to, args=(name,),
                   type="primary" if st.session_state.page == name else "secondary",
                   use_container_width=True)
-    st.markdown('<div class="side-card"><b>India AI Open<br>Round 2</b><br>Data Analyst (Gen AI) · Build</div>',
-                unsafe_allow_html=True)
 page = st.session_state.page
 
 st.markdown(
