@@ -1,0 +1,13 @@
+question,business_question,answer,query
+1,"Cleaned delivered orders, all 16 weeks","316,981",SELECT COUNT(*) FROM cleaned_delivered_orders;
+2,Net GMV by city since launch,"Bengaluru: ₹9,534,485.35; Mumbai: ₹8,651,365.70; Hyderabad: ₹5,109,788.25; Gurugram: ₹5,062,052.38","SELECT city, SUM(net_gmv) AS net_gmv FROM cleaned_delivered_orders WHERE since_launch=1 GROUP BY city ORDER BY net_gmv DESC;"
+3,Night order share,16.91%,SELECT 100.0*SUM(CASE WHEN night=1 THEN 1 ELSE 0 END)/COUNT(*) FROM cleaned_delivered_orders WHERE since_launch=1;
+4,AOV night / day,₹474.36 / ₹575.10,"SELECT night, AVG(gmv) FROM cleaned_delivered_orders WHERE since_launch=1 GROUP BY night;"
+5,On-time % night / day,79.67% / 67.00%,"SELECT night, 100.0*AVG(CASE WHEN delivered_minutes<=promised_minutes THEN 1.0 ELSE 0.0 END) FROM cleaned_delivered_orders WHERE since_launch=1 GROUP BY night;"
+6,Contribution margin/order night / day,₹-189.05 / ₹94.65,"SELECT night, (SUM(variable_contribution)-CASE WHEN night=1 THEN total_night_store_cost ELSE 0 END)/COUNT(*) FROM cleaned_delivered_orders WHERE since_launch=1 GROUP BY night;"
+7,Lowest city night contribution,Hyderabad (₹-284.06),GROUP BY city: (SUM(variable_contribution) - enabled_stores * 2300 * 56) / night_orders ORDER BY result ASC LIMIT 1;
+8,Night repeat rate,39.27%,"WITH c AS (SELECT customer_id, COUNT(*) n FROM cleaned_delivered_orders WHERE since_launch=1 AND night=1 GROUP BY customer_id) SELECT 100.0*SUM(CASE WHEN n>=2 THEN 1 ELSE 0 END)/COUNT(*) FROM c;"
+9,Refund rate night / day,2.61% / 1.93%,"SELECT night, 100.0*(-SUM(refund_gmv))/SUM(gmv) FROM cleaned_delivered_orders WHERE since_launch=1 GROUP BY night;"
+10,Duplicate raw order rows removed,"3,702",SELECT COUNT(*)-COUNT(DISTINCT order_id) FROM raw_orders;
+11,Raw UTC-stamped timestamp rows,"102,224",SELECT COUNT(*) FROM raw_orders WHERE created_at LIKE '%Z';
+12,Night orders per assigned user; lift,Free 0.2222; Control 0.1952; Lift 13.81%,Group assigned users and left join night-order counts; calculate orders / unique assigned users; lift = 100 * (free / control - 1).
